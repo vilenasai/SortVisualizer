@@ -1,0 +1,80 @@
+﻿<Window x:Class="SortVisualizer.Views.NewtonMethodWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Метод Ньютона (Поиск минимума)"
+        Height="800" Width="1200" MinHeight="600" MinWidth="800"
+        Background="#F2F7FA" FontFamily="Segoe UI" FontSize="13"
+        WindowStartupLocation="CenterOwner">
+
+  <DockPanel>
+    <!-- Все действия в MenuStrip, как требует ТЗ -->
+    <Menu DockPanel.Dock="Top" Background="#E1F0F8">
+      <MenuItem Header="Файл" Foreground="#2C5E7A">
+        <MenuItem Header="Выход" Click="OnExitClick"/>
+      </MenuItem>
+      <MenuItem Header="Расчёт" Foreground="#2C5E7A">
+        <MenuItem Header="Рассчитать (Найти минимум)" Click="OnFindMinClick"/>
+        <MenuItem Header="Следующий шаг (Пошагово)" Click="OnNextStepClick"/>
+        <MenuItem Header="Построить график" Click="OnDrawGraphClick"/>
+        <Separator/>
+        <MenuItem Header="Очистить" Click="OnClearClick"/>
+      </MenuItem>
+    </Menu>
+
+    <Grid Margin="16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <!-- Панель ввода (a, b, e, f(x)) -->
+      <Border Grid.Row="0" Background="White" CornerRadius="10" BorderBrush="#C4E0F0" BorderThickness="1" Padding="16" Margin="0,0,0,12">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="80"/>
+            <ColumnDefinition Width="10"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="80"/>
+            <ColumnDefinition Width="10"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="80"/>
+            <ColumnDefinition Width="10"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="a =" VerticalAlignment="Center" Foreground="#3A6B8C" Margin="0,0,6,8"/>
+          <TextBox x:Name="TxtA" Grid.Row="0" Grid.Column="1" Text="-2" Padding="6" Margin="0,0,0,8" BorderBrush="#A9CEE3" PreviewTextInput="NumericOnly_PreviewTextInput"/>
+
+          <TextBlock Grid.Row="0" Grid.Column="3" Text="b =" VerticalAlignment="Center" Foreground="#3A6B8C" Margin="0,0,6,8"/>
+          <TextBox x:Name="TxtB" Grid.Row="0" Grid.Column="4" Text="3" Padding="6" Margin="0,0,0,8" BorderBrush="#A9CEE3" PreviewTextInput="NumericOnly_PreviewTextInput"/>
+
+          <TextBlock Grid.Row="0" Grid.Column="6" Text="e =" VerticalAlignment="Center" Foreground="#3A6B8C" Margin="0,0,6,8"/>
+          <TextBox x:Name="TxtE" Grid.Row="0" Grid.Column="7" Text="0.001" Padding="6" Margin="0,0,0,8" BorderBrush="#A9CEE3" PreviewTextInput="NumericOnly_PreviewTextInput"/>
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="f(x) =" VerticalAlignment="Center" Foreground="#3A6B8C" Margin="0,0,6,0"/>
+          <TextBox x:Name="TxtFunction" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="10" Text="(x-1)^2 + 2" Padding="6" BorderBrush="#A9CEE3"/>
+        </Grid>
+      </Border>
+
+      <!-- График -->
+      <Border Grid.Row="1" Background="White" CornerRadius="10" BorderBrush="#C4E0F0" BorderThickness="1" Padding="10" Margin="0,0,0,12">
+        <Canvas x:Name="GraphCanvas" Background="White" ClipToBounds="True" SizeChanged="GraphCanvas_SizeChanged"/>
+      </Border>
+
+      <!-- Результат -->
+      <Border Grid.Row="2" Background="White" CornerRadius="10" BorderBrush="#C4E0F0" BorderThickness="1" Padding="16" MaxHeight="100">
+        <StackPanel>
+          <TextBlock x:Name="TxtResult" Text="Введите данные и нажмите «Рассчитать»." Foreground="#2C5E7A" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="TxtFunctionValue" Text="" Foreground="#3A6B8C" FontFamily="Consolas" FontSize="12" Margin="0,6,0,0"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>

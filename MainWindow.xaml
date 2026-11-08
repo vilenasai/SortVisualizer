@@ -16,94 +16,103 @@
       <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
 
-    <!-- Заголовок возвращен к исходному цвету -->
+    <!-- Заголовок -->
     <TextBlock Grid.Row="0"
-                   Text="Мои работы"
-                   FontSize="26" FontWeight="SemiBold"
-                   Foreground="#3D1F2C"
-                   Margin="0,0,0,20"/>
+               Text="Мои работы"
+               FontSize="26" FontWeight="SemiBold"
+               Foreground="#3D1F2C"
+               Margin="0,0,0,20"/>
 
     <UniformGrid Grid.Row="1" Rows="3" Columns="3">
       <!-- 1. Сортировки (Исходный стиль) -->
       <Button Content="1. Сортировки"
-                    Tag="Sort" Click="OnTileClick"
-                    Background="#FCE4EC" Foreground="#C2185B"
-                    BorderBrush="#F8BBD0" BorderThickness="2"
-                    Margin="8" FontSize="16" FontWeight="SemiBold"
-                    Cursor="Hand"/>
+              Tag="Sort" Click="OnTileClick"
+              Background="#FCE4EC" Foreground="#C2185B"
+              BorderBrush="#F8BBD0" BorderThickness="2"
+              Margin="8" FontSize="16" FontWeight="SemiBold"
+              Cursor="Hand"/>
 
       <!-- 2. Дихотомия (Исходный стиль) -->
       <Button Content="2. Дихотомия"
-        Tag="Work2" Click="OnTileClick"
-        Background="#F3E5F5" Foreground="#7A5C68"
-        BorderBrush="#CE93D8" BorderThickness="2"
-        Margin="8" FontSize="16"
-        Cursor="Hand"/>
+              Tag="Work2" Click="OnTileClick"
+              Background="#F3E5F5" Foreground="#7A5C68"
+              BorderBrush="#CE93D8" BorderThickness="2"
+              Margin="8" FontSize="16"
+              Cursor="Hand"/>
 
-      <!-- 3. Золотое сечение (Новый мягкий персиковый стиль с тенью) -->
+      <!-- 3. Золотое сечение (Возвращен золотистый стиль) -->
       <Button Content="3. Золотое сечение"
-        Tag="GoldenSection"
-        Click="OnTileClick"
-        Background="#F5E6D3"
-        Foreground="#795548"
-        BorderBrush="#E8D1B5"
-        BorderThickness="1.5"
-        Margin="8"
-        FontSize="16"
-        FontWeight="SemiBold"
-        Cursor="Hand">
+              Tag="GoldenSection"
+              Click="OnTileClick"
+              Background="#F5E6D3"
+              Foreground="#795548"
+              BorderBrush="#E8D1B5"
+              BorderThickness="1.5"
+              Margin="8"
+              FontSize="16"
+              FontWeight="SemiBold"
+              Cursor="Hand">
         <Button.Effect>
           <DropShadowEffect Color="#E8D1B5" BlurRadius="10" ShadowDepth="2" Opacity="0.4"/>
         </Button.Effect>
       </Button>
 
-      <!-- 4. Работа 4 (Исходный стиль) -->
-      <Button Content="4. Работа 4"
-                    Tag="" Click="OnTileClick"
-                    Background="#FFF8FA" Foreground="#7A5C68"
-                    BorderBrush="#F8BBD0" BorderThickness="2"
-                    Margin="8" FontSize="16"
-                    Cursor="Hand"/>
+      <!-- 4. Метод Ньютона (Голубой стиль) -->
+      <Button Content="4. Метод Ньютона"
+              Tag="NewtonMethod"
+              Click="OnTileClick"
+              Background="#E1F0F8"
+              Foreground="#2C5E7A"
+              BorderBrush="#B3D9EB"
+              BorderThickness="1.5"
+              Margin="8"
+              FontSize="16"
+              FontWeight="SemiBold"
+              Cursor="Hand">
+        <Button.Effect>
+          <DropShadowEffect Color="#B3D9EB" BlurRadius="10" ShadowDepth="2" Opacity="0.4"/>
+        </Button.Effect>
+      </Button>
 
       <!-- 5. Работа 5 (Исходный стиль) -->
       <Button Content="5. Работа 5"
-                    Tag="" Click="OnTileClick"
-                    Background="#FFF8FA" Foreground="#7A5C68"
-                    BorderBrush="#F8BBD0" BorderThickness="2"
-                    Margin="8" FontSize="16"
-                    Cursor="Hand"/>
+              Tag="" Click="OnTileClick"
+              Background="#FFF8FA" Foreground="#7A5C68"
+              BorderBrush="#F8BBD0" BorderThickness="2"
+              Margin="8" FontSize="16"
+              Cursor="Hand"/>
 
       <!-- 6. Работа 6 (Исходный стиль) -->
       <Button Content="6. Работа 6"
-                    Tag="" Click="OnTileClick"
-                    Background="#FFF8FA" Foreground="#7A5C68"
-                    BorderBrush="#F8BBD0" BorderThickness="2"
-                    Margin="8" FontSize="16"
-                    Cursor="Hand"/>
+              Tag="" Click="OnTileClick"
+              Background="#FFF8FA" Foreground="#7A5C68"
+              BorderBrush="#F8BBD0" BorderThickness="2"
+              Margin="8" FontSize="16"
+              Cursor="Hand"/>
 
       <!-- 7. Работа 7 (Исходный стиль) -->
       <Button Content="7. Работа 7"
-                    Tag="" Click="OnTileClick"
-                    Background="#FFF8FA" Foreground="#7A5C68"
-                    BorderBrush="#F8BBD0" BorderThickness="2"
-                    Margin="8" FontSize="16"
-                    Cursor="Hand"/>
+              Tag="" Click="OnTileClick"
+              Background="#FFF8FA" Foreground="#7A5C68"
+              BorderBrush="#F8BBD0" BorderThickness="2"
+              Margin="8" FontSize="16"
+              Cursor="Hand"/>
 
       <!-- 8. Работа 8 (Исходный стиль) -->
       <Button Content="8. Работа 8"
-                    Tag="" Click="OnTileClick"
-                    Background="#FFF8FA" Foreground="#7A5C68"
-                    BorderBrush="#F8BBD0" BorderThickness="2"
-                    Margin="8" FontSize="16"
-                    Cursor="Hand"/>
+              Tag="" Click="OnTileClick"
+              Background="#FFF8FA" Foreground="#7A5C68"
+              BorderBrush="#F8BBD0" BorderThickness="2"
+              Margin="8" FontSize="16"
+              Cursor="Hand"/>
 
       <!-- 9. Работа 9 (Исходный стиль) -->
       <Button Content="9. Работа 9"
-                    Tag="" Click="OnTileClick"
-                    Background="#FFF8FA" Foreground="#7A5C68"
-                    BorderBrush="#F8BBD0" BorderThickness="2"
-                    Margin="8" FontSize="16"
-                    Cursor="Hand"/>
+              Tag="" Click="OnTileClick"
+              Background="#FFF8FA" Foreground="#7A5C68"
+              BorderBrush="#F8BBD0" BorderThickness="2"
+              Margin="8" FontSize="16"
+              Cursor="Hand"/>
     </UniformGrid>
   </Grid>
 </Window>

@@ -37,6 +37,12 @@ namespace SortVisualizer {
           goldenWindow.Owner = this;
           goldenWindow.ShowDialog();
           break;
+
+        case "NewtonMethod":
+          NewtonMethodWindow newtonWindow = new NewtonMethodWindow();
+          newtonWindow.Owner = this;
+          newtonWindow.ShowDialog();
+          break;
       }
     }
   }

@@ -12,7 +12,6 @@
         WindowStartupLocation="CenterOwner">
 
   <DockPanel>
-    <!-- Меню: нежно-персиковый фон, мягкий текст -->
     <Menu DockPanel.Dock="Top" Background="#F5E6D3">
       <MenuItem Header="Файл" Foreground="#5D4037">
         <MenuItem Header="Открыть файл..." Click="OnOpenFileClick"/>
@@ -35,7 +34,6 @@
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <!-- Параметры: белый фон, мягкая персиковая рамка -->
       <Border Grid.Row="0" Background="White" CornerRadius="10"
                     BorderBrush="#E8D1B5" BorderThickness="1"
                     Padding="16" Margin="0,0,0,12">
@@ -92,7 +90,6 @@
             <ComboBoxItem Content="Минимум"/>
             <ComboBoxItem Content="Максимум"/>
             <ComboBoxItem Content="Корень f(x)=0"/>
-            <!-- ДОБАВЛЕН ТРЕТИЙ ПУНКТ -->
           </ComboBox>
 
           <TextBlock Grid.Row="1" Grid.Column="0" Text="f(x) ="
@@ -105,7 +102,6 @@
         </Grid>
       </Border>
 
-      <!-- График: мягкая рамка, белый фон -->
       <Border Grid.Row="1" Background="White" CornerRadius="10"
                     BorderBrush="#E8D1B5" BorderThickness="1"
                     Padding="10" Margin="0,0,0,12">
@@ -113,7 +109,6 @@
                         ClipToBounds="True" SizeChanged="GraphCanvas_SizeChanged"/>
       </Border>
 
-      <!-- Результат: белый фон, нежная рамка -->
       <Border Grid.Row="2" Background="White" CornerRadius="10"
                     BorderBrush="#E8D1B5" BorderThickness="1"
                     Padding="16" MaxHeight="100">

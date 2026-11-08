@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,8 +14,6 @@ namespace SortVisualizer.Views {
   public partial class GoldenSectionWindow : Window {
     private const int GraphPoints = 500;
     private const int MaxIterations = 2000;
-
-    // 1 / золотое сечение, примерно 0,618.
     private const double GoldenRatioPart = 0.6180339887498948482;
 
     private Func<double, double>? _lastFunction;
@@ -29,22 +28,16 @@ namespace SortVisualizer.Views {
       DataObject.AddPastingHandler(TxtB, OnNumericPaste);
       DataObject.AddPastingHandler(TxtE, OnNumericPaste);
 
-      Loaded += (_, _) =>
-      {
+      Loaded += (_, _) => {
         if (TryGetParameters(out double a, out double b, out _,
                 out Func<double, double>? function)) {
           _lastA = a;
           _lastB = b;
           _lastFunction = function;
-
           DrawGraph(a, b, function, null);
         }
       };
     }
-
-    // ------------------------------------------------------------
-    // Ввод чисел и файлы
-    // ------------------------------------------------------------
 
     private void NumericOnly_PreviewTextInput(object sender, TextCompositionEventArgs e) {
       foreach (char c in e.Text) {
@@ -87,10 +80,6 @@ namespace SortVisualizer.Views {
       }
     }
 
-    // ------------------------------------------------------------
-    // Поиск экстремума / корня
-    // ------------------------------------------------------------
-
     private void OnFindExtremumClick(object sender, RoutedEventArgs e) {
       if (!TryGetParameters(out double a, out double b,
               out double epsilon, out Func<double, double>? function))
@@ -105,29 +94,34 @@ namespace SortVisualizer.Views {
         double x;
         double fx;
 
-        if (mode == 2) // Поиск корня f(x)=0 через |f(x)|
-        {
-          Func<double, double> absFunction = x_val => Math.Abs(function(x_val));
-          x = FindExtremum(a, b, epsilon, absFunction, true);
-          fx = EvaluateChecked(function, x);
+        if (mode == 2) {
+          // Ищем первый корень слева направо
+          x = FindFirstRoot(a, b, epsilon, function);
 
-          if (Math.Abs(fx) > 1e-3) {
-            ShowError($"На интервале [{a}, {b}] корень не найден. Ближайшее значение f(x) = {fx:G6}");
+          if (double.IsNaN(x)) {
+            ShowError($"На интервале [{a}, {b}] корней не найдено (функция не меняет знак).");
             return;
           }
 
-          TxtResult.Text = $"Корень: x ≈ {x.ToString("G10", ru)}";
-          TxtFunctionValue.Text = $"f(x) ≈ {fx.ToString("G10", ru)}";
+          fx = EvaluateChecked(function, x);
+
+          if (Math.Abs(x) < epsilon) x = 0;
+          if (Math.Abs(fx) < 1e-6) fx = 0;
+
+          TxtResult.Text = $"Корень: x ≈ {x.ToString("F6", ru)}";
+          TxtFunctionValue.Text = $"f(x) ≈ {fx.ToString("F6", ru)}";
         }
-        else // Поиск минимума или максимума
-        {
+        else {
           bool findMinimum = (mode == 0);
           x = FindExtremum(a, b, epsilon, function, findMinimum);
           fx = EvaluateChecked(function, x);
 
+          if (Math.Abs(x) < epsilon) x = 0;
+          if (Math.Abs(fx) < 1e-6) fx = 0;
+
           string extremumName = findMinimum ? "Минимум" : "Максимум";
-          TxtResult.Text = $"{extremumName}: x ≈ {x.ToString("G10", ru)}";
-          TxtFunctionValue.Text = $"f(x) ≈ {fx.ToString("G10", ru)}";
+          TxtResult.Text = $"{extremumName}: x ≈ {x.ToString("F6", ru)}";
+          TxtFunctionValue.Text = $"f(x) ≈ {fx.ToString("F6", ru)}";
         }
 
         _lastA = a;
@@ -142,8 +136,35 @@ namespace SortVisualizer.Views {
       }
     }
 
+    // Новый метод для поиска первого корня слева направо
+    private double FindFirstRoot(double a, double b, double epsilon, Func<double, double> function) {
+      int scanSteps = 1000; // Количество шагов для первичного поиска смены знака
+      double step = (b - a) / scanSteps;
+
+      double prevX = a;
+      double prevF = EvaluateChecked(function, prevX);
+
+      for (int i = 1; i <= scanSteps; i++) {
+        double currX = a + i * step;
+        double currF = EvaluateChecked(function, currX);
+
+        // Если нашли смену знака (или попали точно в 0)
+        if (Math.Sign(prevF) != Math.Sign(currF) || Math.Abs(currF) < 1e-12) {
+          // Запускаем метод золотого сечения (поиск минимума модуля) на этом узком интервале
+          Func<double, double> absFunction = x_val => Math.Abs(function(x_val));
+          return FindExtremum(prevX, currX, epsilon, absFunction, true);
+        }
+
+        prevX = currX;
+        prevF = currF;
+      }
+
+      return double.NaN; // Корень не найден
+    }
+
     private double FindExtremum(double a, double b, double epsilon,
         Func<double, double> function, bool findMinimum) {
+
       double x1 = b - GoldenRatioPart * (b - a);
       double x2 = a + GoldenRatioPart * (b - a);
 
@@ -175,7 +196,25 @@ namespace SortVisualizer.Views {
       if (iterations >= MaxIterations)
         throw new InvalidOperationException("Достигнуто максимальное число шагов.");
 
-      return a + (b - a) / 2.0;
+      double resultX = a + (b - a) / 2.0;
+
+      double checkStep = Math.Max(epsilon, (b - a) * 0.01);
+      double leftVal = EvaluateChecked(function, resultX - checkStep);
+      double rightVal = EvaluateChecked(function, resultX + checkStep);
+      double centerVal = EvaluateChecked(function, resultX);
+
+      if (findMinimum) {
+        if (leftVal < centerVal || rightVal < centerVal) {
+          throw new InvalidOperationException("Найденная точка не является локальным минимумом (функция монотонна или экстремум на границе).");
+        }
+      }
+      else {
+        if (leftVal > centerVal || rightVal > centerVal) {
+          throw new InvalidOperationException("Найденная точка не является локальным максимумом (функция монотонна или экстремум на границе).");
+        }
+      }
+
+      return resultX;
     }
 
     private static double EvaluateChecked(Func<double, double> function, double x) {
@@ -184,10 +223,6 @@ namespace SortVisualizer.Views {
         throw new InvalidOperationException($"Функция вернула некорректное значение при x = {x:G10}.");
       return value;
     }
-
-    // ------------------------------------------------------------
-    // Отрисовка графика (на всю площадь)
-    // ------------------------------------------------------------
 
     private void OnDrawGraphClick(object sender, RoutedEventArgs e) {
       if (!TryGetParameters(out double a, out double b, out _,
@@ -220,12 +255,10 @@ namespace SortVisualizer.Views {
       double plotWidth = width - 2 * padding;
       double plotHeight = height - 2 * padding;
 
-      // 1. Диапазон X (с отступом 20%)
-      double xPadding = (b - a) * 0.2;
+      double xPadding = (b - a) * 0.1;
       double displayXMin = a - xPadding;
       double displayXMax = b + xPadding;
 
-      // 2. Вычисляем значения Y
       double[] xValues = new double[GraphPoints];
       double[] yValues = new double[GraphPoints];
       double yMin = double.MaxValue, yMax = double.MinValue;
@@ -245,56 +278,48 @@ namespace SortVisualizer.Views {
       if (double.IsInfinity(yMin) || double.IsInfinity(yMax)) return;
       if (Math.Abs(yMax - yMin) < 1e-9) yMax = yMin + 1;
 
-      // 3. ОГРАНИЧЕНИЕ ПО Y (защита от разрывов)
-      double yLimit = 10.0;
+      double displayYMin = Math.Min(0, yMin);
+      double displayYMax = Math.Max(0, yMax);
 
-      double displayYMin = Math.Max(yMin - (yMax - yMin) * 0.1, -yLimit);
-      double displayYMax = Math.Min(yMax + (yMax - yMin) * 0.1, yLimit);
-
-      if (yMin > 0) displayYMin = 0;
-      if (yMax < 0) displayYMax = 0;
-
-      // 4. Квадратные пропорции
-      double xRange = displayXMax - displayXMin;
       double yRange = displayYMax - displayYMin;
+      if (yRange < 1e-9) yRange = 1;
+      double yPad = yRange * 0.1;
+      displayYMin -= yPad;
+      displayYMax += yPad;
+
+      yRange = displayYMax - displayYMin;
+      double xRange = displayXMax - displayXMin;
 
       double scaleX = plotWidth / xRange;
       double scaleY = plotHeight / yRange;
-      double scale = Math.Min(scaleX, scaleY);
 
-      double actualPlotWidth = xRange * scale;
-      double actualPlotHeight = yRange * scale;
-      double offsetX = padding + (plotWidth - actualPlotWidth) / 2;
-      double offsetY = padding + (plotHeight - actualPlotHeight) / 2;
-
-      double MapX(double x) => offsetX + (x - displayXMin) * scale;
-      double MapY(double y) => offsetY + (displayYMax - y) * scale;
+      double MapX(double x) => padding + (x - displayXMin) * scaleX;
+      double MapY(double y) => padding + (displayYMax - y) * scaleY;
 
       double zeroPixelX = MapX(0);
       double zeroPixelY = MapY(0);
       bool hasZeroY = (displayYMin <= 0 && displayYMax >= 0);
       bool hasZeroX = (displayXMin <= 0 && displayXMax >= 0);
 
-      // 5. СЕТКА (на всю площадь Canvas)
-      for (double x = Math.Floor(displayXMin); x <= Math.Ceiling(displayXMax); x++) {
+      double gridStepX = GetNiceStep(xRange);
+      double gridStepY = GetNiceStep(yRange);
+
+      for (double x = Math.Floor(displayXMin / gridStepX) * gridStepX; x <= displayXMax; x += gridStepX) {
         double px = MapX(x);
         if (px >= 0 && px <= width) {
           GraphCanvas.Children.Add(new Line { X1 = px, Y1 = 0, X2 = px, Y2 = height, Stroke = Brushes.Gainsboro, StrokeThickness = 1 });
         }
       }
 
-      for (double y = Math.Floor(displayYMin); y <= Math.Ceiling(displayYMax); y++) {
+      for (double y = Math.Floor(displayYMin / gridStepY) * gridStepY; y <= displayYMax; y += gridStepY) {
         double py = MapY(y);
         if (py >= 0 && py <= height) {
           GraphCanvas.Children.Add(new Line { X1 = 0, Y1 = py, X2 = width, Y2 = py, Stroke = Brushes.Gainsboro, StrokeThickness = 1 });
         }
       }
 
-      // 6. ОСИ И ЗАСЕЧКИ
       if (hasZeroY) {
         GraphCanvas.Children.Add(new Line { X1 = 0, Y1 = zeroPixelY, X2 = width, Y2 = zeroPixelY, Stroke = Brushes.Black, StrokeThickness = 1.5 });
-
-        // Стрелка X
         GraphCanvas.Children.Add(new Polygon {
           Points = new PointCollection { new Point(width - 5, zeroPixelY), new Point(width - 15, zeroPixelY - 5), new Point(width - 15, zeroPixelY + 5) },
           Fill = Brushes.Black
@@ -304,8 +329,6 @@ namespace SortVisualizer.Views {
 
       if (hasZeroX) {
         GraphCanvas.Children.Add(new Line { X1 = zeroPixelX, Y1 = 0, X2 = zeroPixelX, Y2 = height, Stroke = Brushes.Black, StrokeThickness = 1.5 });
-
-        // Стрелка Y
         GraphCanvas.Children.Add(new Polygon {
           Points = new PointCollection { new Point(zeroPixelX, 5), new Point(zeroPixelX - 5, 15), new Point(zeroPixelX + 5, 15) },
           Fill = Brushes.Black
@@ -315,8 +338,7 @@ namespace SortVisualizer.Views {
 
       if (hasZeroX && hasZeroY) AddText("0", zeroPixelX - 12, zeroPixelY + 4, Brushes.Black);
 
-      // Засечки и подписи по X
-      for (double x = Math.Floor(displayXMin); x <= Math.Ceiling(displayXMax); x++) {
+      for (double x = Math.Floor(displayXMin / gridStepX) * gridStepX; x <= displayXMax; x += gridStepX) {
         if (Math.Abs(x) < 0.001) continue;
         double px = MapX(x);
         if (px >= 0 && px <= width) {
@@ -325,21 +347,18 @@ namespace SortVisualizer.Views {
         }
       }
 
-      // Засечки и подписи по Y
-      for (double y = Math.Floor(displayYMin); y <= Math.Ceiling(displayYMax); y++) {
+      for (double y = Math.Floor(displayYMin / gridStepY) * gridStepY; y <= displayYMax; y += gridStepY) {
         if (Math.Abs(y) < 0.001) continue;
         double py = MapY(y);
         if (py >= 0 && py <= height) {
           GraphCanvas.Children.Add(new Line { X1 = zeroPixelX - 3, Y1 = py, X2 = zeroPixelX + 3, Y2 = py, Stroke = Brushes.Black, StrokeThickness = 1 });
-          AddText(y.ToString("0.##"), zeroPixelX - 30, py - 8, Brushes.Black);
+          AddText(y.ToString("0.##"), zeroPixelX - 45, py - 6, Brushes.Black);
         }
       }
 
-      // 7. ГРАНИЦЫ ИНТЕРВАЛА [a, b] (мягкий персиковый цвет)
       AddLine(MapX(a), 0, MapX(a), height, Brushes.LightCoral, 1.5);
       AddLine(MapX(b), 0, MapX(b), height, Brushes.LightCoral, 1.5);
 
-      // 8. ГРАФИК (с защитой от разрывов, пыльно-розовый цвет)
       Polyline? currentLine = null;
       double prevY = double.NaN;
 
@@ -347,7 +366,13 @@ namespace SortVisualizer.Views {
         if (!double.IsNaN(yValues[i]) && !double.IsInfinity(yValues[i])) {
           double currentY = yValues[i];
 
-          // Защита от разрывов
+          if (currentY > displayYMax || currentY < displayYMin) {
+            if (currentLine != null && currentLine.Points.Count > 1) GraphCanvas.Children.Add(currentLine);
+            currentLine = null;
+            prevY = currentY;
+            continue;
+          }
+
           if (!double.IsNaN(prevY) && Math.Abs(currentY - prevY) > yRange) {
             if (currentLine != null && currentLine.Points.Count > 1) GraphCanvas.Children.Add(currentLine);
             currentLine = new Polyline { Stroke = new SolidColorBrush(Color.FromRgb(180, 120, 140)), StrokeThickness = 2.5 };
@@ -367,7 +392,6 @@ namespace SortVisualizer.Views {
       }
       if (currentLine != null && currentLine.Points.Count > 1) GraphCanvas.Children.Add(currentLine);
 
-      // 9. ТОЧКА ЭКСТРЕМУМА / КОРНЯ (мягкий коралловый)
       if (extremumX.HasValue) {
         try {
           double extremumY = EvaluateChecked(function, extremumX.Value);
@@ -392,20 +416,27 @@ namespace SortVisualizer.Views {
       }
     }
 
+    private double GetNiceStep(double range) {
+      double roughStep = range / 10.0;
+      double mag = Math.Pow(10, Math.Floor(Math.Log10(roughStep)));
+      double norm = roughStep / mag;
+
+      if (norm < 1.5) return mag;
+      if (norm < 3.5) return 2 * mag;
+      if (norm < 7.5) return 5 * mag;
+      return 10 * mag;
+    }
+
     private void AddLine(double x1, double y1, double x2, double y2, Brush color, double thickness = 1) {
       GraphCanvas.Children.Add(new Line { X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Stroke = color, StrokeThickness = thickness });
     }
 
     private void AddText(string text, double x, double y, Brush color) {
-      TextBlock textBlock = new TextBlock { Text = text, Foreground = color, FontSize = 11, FontWeight = FontWeights.SemiBold };
+      TextBlock textBlock = new TextBlock { Text = text, Foreground = color, FontSize = 9, FontWeight = FontWeights.SemiBold };
       Canvas.SetLeft(textBlock, x);
       Canvas.SetTop(textBlock, y);
       GraphCanvas.Children.Add(textBlock);
     }
-
-    // ------------------------------------------------------------
-    // Валидация, парсинг, очистка
-    // ------------------------------------------------------------
 
     private bool TryGetParameters(out double a, out double b, out double epsilon, out Func<double, double>? function) {
       a = 0; b = 0; epsilon = 0; function = null;
@@ -434,7 +465,7 @@ namespace SortVisualizer.Views {
     private bool TryParseFunction(string formula, out Func<double, double>? function) {
       function = null;
       if (string.IsNullOrWhiteSpace(formula)) { ShowError("Введите формулу."); return false; }
-      if (formula.Length > 50) { ShowError("Формула слишком длинная (максимум 50 символов)."); return false; }
+      if (formula.Length > 100) { ShowError("Формула слишком длинная (максимум 100 символов)."); return false; }
 
       string normalizedFormula = NormalizeFormula(formula);
       if (!normalizedFormula.Contains("x", StringComparison.OrdinalIgnoreCase)) {
@@ -442,7 +473,6 @@ namespace SortVisualizer.Views {
       }
 
       try {
-        // Пробный расчет для проверки синтаксиса
         EvaluateNCalc(normalizedFormula, 1.0);
       }
       catch (Exception ex) {
@@ -466,6 +496,8 @@ namespace SortVisualizer.Views {
       string result = formula.Trim();
       result = result.Replace('−', '-').Replace('–', '-').Replace('—', '-');
       result = result.Replace('х', 'x').Replace('Х', 'x');
+
+      result = Regex.Replace(result, @"\be\s*\^\s*", "Exp", RegexOptions.IgnoreCase);
       result = Regex.Replace(result, @"\bln\b", "Log", RegexOptions.IgnoreCase);
 
       string[] functionNames = { "asin", "acos", "atan", "sinh", "cosh", "tanh", "sin", "cos", "tan", "sqrt", "abs", "exp", "log", "pow" };
@@ -474,8 +506,7 @@ namespace SortVisualizer.Views {
         result = Regex.Replace(result, $@"\b{name}\b", ncalcName, RegexOptions.IgnoreCase);
       }
 
-      // Поддержка степени ^
-      Regex powRegex = new Regex(@"([a-zA-Z0-9\.\(\)]+)\s*\^\s*([a-zA-Z0-9\.\(\)]+)");
+      Regex powRegex = new Regex(@"(\([^)]+\)|[a-zA-Z0-9\.]+(?:\s*\([^)]+\))?)\s*\^\s*(\([^)]+\)|[a-zA-Z0-9\.]+(?:\s*\([^)]+\))?)");
       while (powRegex.IsMatch(result)) {
         result = powRegex.Replace(result, "Pow($1, $2)");
       }
@@ -484,7 +515,7 @@ namespace SortVisualizer.Views {
     }
 
     private void OnClearClick(object sender, RoutedEventArgs e) {
-      TxtA.Text = "-2"; TxtB.Text = "3"; TxtE.Text = "0.001"; TxtFunction.Text = "(x-1)*(x-1)+2";
+      TxtA.Text = "-2"; TxtB.Text = "3"; TxtE.Text = "0.001"; TxtFunction.Text = "(x-1)^2+2";
       ModeCombo.SelectedIndex = 0;
       TxtResult.Text = "Введите функцию и нажмите «Найти».";
       TxtFunctionValue.Text = "";

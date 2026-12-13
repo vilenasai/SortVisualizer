@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿
+using System.Windows;
 using System.Windows.Controls;
 using SortVisualizer.Views;
 
@@ -14,8 +15,11 @@ namespace SortVisualizer {
 
       string? tag = button.Tag as string;
       if (string.IsNullOrEmpty(tag)) {
-        MessageBox.Show("Эта работа ещё не сделана", "В разработке",
-            MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(
+            "Эта работа ещё не сделана",
+            "В разработке",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
         return;
       }
 
@@ -48,6 +52,12 @@ namespace SortVisualizer {
           IntegralWindow integralWindow = new IntegralWindow();
           integralWindow.Owner = this;
           integralWindow.ShowDialog();
+          break;
+
+        case "LeastSquares":
+          LeastSquaresWindow leastSquaresWindow = new LeastSquaresWindow();
+          leastSquaresWindow.Owner = this;
+          leastSquaresWindow.ShowDialog();
           break;
       }
     }

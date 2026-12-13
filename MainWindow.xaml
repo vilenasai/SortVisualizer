@@ -85,12 +85,24 @@
         </Button.Effect>
       </Button>
 
-      <Button Content="6. Работа 6"
-              Tag="" Click="OnTileClick"
-              Background="#FFF8FA" Foreground="#7A5C68"
-              BorderBrush="#F8BBD0" BorderThickness="2"
-              Margin="8" FontSize="16"
-              Cursor="Hand"/>
+      <Button Content="6. Метод наименьших квадратов"
+        Tag="LeastSquares"
+        Click="OnTileClick"
+        Background="#FBE9DF"
+        Foreground="#A85F43"
+        BorderBrush="#E8B49B"
+        BorderThickness="1.5"
+        Margin="8"
+        FontSize="16"
+        FontWeight="SemiBold"
+        Cursor="Hand">
+        <Button.Effect>
+          <DropShadowEffect Color="#E8B49B"
+                          BlurRadius="10"
+                          ShadowDepth="2"
+                          Opacity="0.4"/>
+        </Button.Effect>
+      </Button>
 
       <Button Content="7. Работа 7"
               Tag="" Click="OnTileClick"

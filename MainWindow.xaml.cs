@@ -43,6 +43,12 @@ namespace SortVisualizer {
           newtonWindow.Owner = this;
           newtonWindow.ShowDialog();
           break;
+
+        case "Integral":
+          IntegralWindow integralWindow = new IntegralWindow();
+          integralWindow.Owner = this;
+          integralWindow.ShowDialog();
+          break;
       }
     }
   }
